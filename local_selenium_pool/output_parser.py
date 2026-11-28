@@ -45,10 +45,10 @@ class TestOutputParser(object):
                 parts = line.split(']')
                 ts = parts[0][1:]
                 msg = ']'.join(parts[1:])
-                if msg is not '':
+                if msg != '':
                     lines.append((ts, msg))
                 if msg.startswith('Starting '):
-                    func_name = parts[1].split()[1]
+                    func_name = msg[len('Starting '):]
                 if msg.startswith('Finished'):
                     runs.append((pid, func_name, lines))
                     lines = []
@@ -118,6 +118,12 @@ class TestOutputParser(object):
         :param lines: captured stacktrace to add
         :return:
         """
+        if tc_key not in testcases:
+            prefix = tc_key + '('
+            for key in testcases:
+                if key.startswith(prefix):
+                    tc_key = key
+                    break
         assert tc_key in testcases
         if stderr_type == 'error':
             testcases[tc_key].add_error(lines)
